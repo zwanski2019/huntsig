@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "huntsig"
-version = "0.1.0"
+version = "0.2.0"
 description = "Signed researcher traffic: bug bounty hunters sign the requests their scope gate approved, programs verify them (RFC 9421, Web Bot Auth profile)."
 readme = "README.md"
 license = "MIT"
@@ -20,7 +20,7 @@ classifiers = [
 dependencies = ["cryptography>=42"]
 
 [project.optional-dependencies]
-proxy = ["mitmproxy>=10", "huntleash>=0.2"]
+proxy = ["mitmproxy>=10"]
 dev = ["pytest>=8", "ruff>=0.5", "http-message-signatures>=0.5"]
 
 [project.scripts]

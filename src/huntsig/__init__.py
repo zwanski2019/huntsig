@@ -5,4 +5,4 @@ from .sign import Signer
 from .verify import Result, Verifier
 
 __all__ = ["KeyPair", "Result", "Signer", "Verifier", "build_directory", "jwk_thumbprint"]
-__version__ = "0.1.0"
+__version__ = "0.2.0"

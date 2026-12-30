@@ -1,5 +1,5 @@
 // Cross-runtime check: Python signs (fixture from stdin), this JS verifier must agree.
-import { verifyHuntsig } from "./huntsig-verify.js";
+import { verifyHuntsig } from "../src/huntsig/assets/worker.js";
 
 const fx = JSON.parse(await new Promise((res) => { let d = ""; process.stdin.on("data", (c) => (d += c)); process.stdin.on("end", () => res(d)); }));
 const mk = (url, method, headers) => new Request(url, { method, headers });

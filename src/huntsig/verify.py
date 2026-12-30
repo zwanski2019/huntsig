@@ -77,6 +77,7 @@ class Verifier:
     max_ttl: int = 300
     directory_ttl: int = 300
     clock: Callable[[], float] = time.time
+    ignore_time: bool = False
     _nonces: _NonceCache = field(default_factory=_NonceCache)
     _dirs: dict[str, tuple[float, dict]] = field(default_factory=dict)
 
@@ -128,9 +129,9 @@ class Verifier:
         if not isinstance(p.get("nonce"), str):
             return Result(False, "nonce is required")
         now = self.clock()
-        if created > now + self.max_skew:
+        if not self.ignore_time and created > now + self.max_skew:
             return Result(False, "created in the future")
-        if expires <= now:
+        if not self.ignore_time and expires <= now:
             return Result(False, "expired")
         if expires - created > self.max_ttl:
             return Result(False, "validity window too long")

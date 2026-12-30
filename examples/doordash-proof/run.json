@@ -1,0 +1,28 @@
+[
+  {
+    "url": "https://www.doordash.com/robots.txt",
+    "huntleash": "allow",
+    "reason": "www.doordash.com is in scope for doordash (www.doordash.com)",
+    "sent": false,
+    "note": "built and signed; this sandbox network does not allow doordash.com"
+  },
+  {
+    "url": "https://www.doordash.com/",
+    "huntleash": "allow",
+    "reason": "www.doordash.com is in scope for doordash (www.doordash.com)",
+    "sent": false,
+    "note": "built and signed; this sandbox network does not allow doordash.com"
+  },
+  {
+    "url": "https://ir.doordash.com/",
+    "huntleash": "deny",
+    "reason": "ir.doordash.com is OUT of scope for doordash (ir.doordash.com)",
+    "sent": false
+  },
+  {
+    "url": "https://track.doordash.com/",
+    "huntleash": "deny",
+    "reason": "track.doordash.com is OUT of scope for doordash (track.doordash.com)",
+    "sent": false
+  }
+]

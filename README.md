@@ -1,7 +1,7 @@
 <h1 align="center">huntsig</h1>
 
-<p align="center"><b>Signed researcher traffic for bug bounty programs.</b><br>
-Hunters sign the requests their scope gate approved. Programs verify who sent them.</p>
+<p align="center"><b>Prove your bug bounty traffic is really yours.</b><br>
+Hunters sign every request their scope gate allowed. Programs check it with one command.</p>
 
 <p align="center">
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
@@ -10,71 +10,63 @@ Hunters sign the requests their scope gate approved. Programs verify who sent th
 <img src="https://img.shields.io/badge/Web%20Bot%20Auth-profile-8A2BE2.svg">
 </p>
 
-## Why
+<p align="center"><img src="assets/demo.svg" alt="huntsig demo: a fake researcher header is rejected, a signed request is accepted" width="820"></p>
 
-Today a program tells a bounty hunter from an attacker by a header like `X-HackerOne-Research: <handle>`. Anyone can send that header, so defenders are told to ignore it, and WAFs end up blocking hunters and attackers alike. AI hacking agents make the traffic louder every month.
+Programs ask hunters to add a header like `X-Bug-Bounty: <handle>` or `X-HackerOne-Research: <handle>`. Anyone can type it, so defenders ignore it and WAFs block hunters and attackers alike. huntsig replaces the header with a signature nobody else can make.
 
-huntsig turns the header into a claim you can check:
-
-- the request is signed with an Ed25519 key the researcher publishes ([RFC 9421](https://www.rfc-editor.org/rfc/rfc9421), the same scheme Cloudflare and Google use for Web Bot Auth),
-- the signature covers the researcher's platform and handle, so it can't be borrowed,
-- used with [huntleash](https://github.com/zwanski2019/huntleash), only requests that passed a live scope check get signed, and the signature covers which program rule allowed them.
-
-```
-$ huntsig demo
-REJECT  plain X-HackerOne-Research header (what programs use today): unsigned
-ACCEPT  request signed by huntsig after huntleash allowed it: verified as hackerone/zwanski
-REJECT  the same signed request replayed: replayed nonce
-REJECT  signed request whose query was changed in transit: bad signature
-REJECT  attacker signs with their own key but claims the same researcher: keyid not in the agent's directory
-```
-
-## Install
+## Try it (10 seconds, no setup)
 
 ```bash
 pipx install git+https://github.com/zwanski2019/huntsig
+huntsig demo
 ```
 
-## For researchers
+## Hunters: set up once
 
 ```bash
-huntsig keygen                                        # ~/.huntsig/key.pem
-huntsig directory --identity hackerone:you --identity bugcrowd:you > http-message-signatures-directory
-# host that file at https://<your-origin>/.well-known/http-message-signatures-directory
-# (GitHub Pages works; add an empty .nojekyll file)
-
-# one-off request
-curl $(huntsig sign --agent https://you.github.io --identity hackerone:you --url https://target.example/x --curl) https://target.example/x
-
-# every request your agent makes, gated by huntleash first
-pip install "huntsig[proxy]"
-HUNTSIG_AGENT=https://you.github.io HUNTSIG_IDENTITY=hackerone:you \
-  mitmdump -s "$(python -c 'import huntsig.addon as m; print(m.__file__)')"
+huntsig init
 ```
 
-## For programs
+It asks for your handles (`hackerone:you, bugcrowd:you`), makes your key, and publishes your public key list to `https://<you>.github.io` with your `gh` login. No `gh`? It writes the file for you to upload anywhere.
 
-**Python:**
-
-```python
-from huntsig import Verifier
-from huntsig.base import Request
-
-v = Verifier(trusted_agents={"https://you.github.io"})      # researchers you invited, or None for any
-r = v.verify(Request.make(method, url, headers))
-if r.ok:
-    print(r.platform, r.handle, r.scope)                     # hackerone zwanski {'program': 'acme', ...}
+```bash
+huntsig doctor                                        # ✔ live and verifiable
+huntsig curl https://target.example/api?id=1          # any curl command, now signed
+huntsig proxy                                         # sign everything your tools and AI agents send
 ```
 
-**Cloudflare Worker:** deploy [`worker/huntsig-verify.js`](worker/huntsig-verify.js) in front of your origin and set `TRUSTED_AGENTS`. Verified requests reach your origin with `Huntsig-Verified: <platform>/<handle>`, which your WAF rules can allow, rate-limit per researcher, or route to the researcher instead of banning the IP.
+`huntsig proxy` runs [huntleash](https://github.com/zwanski2019/huntleash) first, so out-of-scope requests are blocked and never signed. A valid signature means the request passed a live scope check.
+
+## Programs: check a request
+
+Paste a request from your logs, WAF or Burp:
+
+```bash
+huntsig check request.txt
+#   ✔ genuine researcher: hackerone/zwanski
+#   ✔ their scope gate allowed it under program=acme, rule=*.acme.com
+```
+
+Verify at the edge with Cloudflare:
+
+```bash
+huntsig worker --trust https://researcher.github.io
+cd huntsig-worker && npx wrangler deploy
+```
+
+Verified requests reach your origin with `Huntsig-Verified: platform/handle`. Allow them, rate-limit per researcher, or page the researcher instead of banning their IP.
+
+## Proven on a real program
+
+[examples/doordash-proof](examples/doordash-proof): DoorDash's real HackerOne scope loaded into huntleash, out-of-scope hosts blocked, in-scope requests signed, and `huntsig check` telling the genuine request from a tampered one and from the plain header.
 
 ## How it works
 
-See [SPEC.md](SPEC.md): covered components, parameters, the key directory and the verifier rules. The Python signer is checked in the test suite against an independent RFC 9421 library ([pyauth/http-message-signatures](https://github.com/pyauth/http-message-signatures)) in both directions, and against the Worker verifier.
+Ed25519 signatures over the method, host, path, query, the researcher's identity and the program rule, using HTTP Message Signatures ([RFC 9421](https://www.rfc-editor.org/rfc/rfc9421)) and the Web Bot Auth key directory that Cloudflare and Google already use for crawlers. Full profile in [SPEC.md](SPEC.md). Tested against an independent RFC 9421 library in both directions, and against the Worker verifier.
 
 ## Status
 
-Early (v0.1.0). Not yet done: platform-hosted directories, signed directory responses, response signing. Ideas and issues welcome.
+v0.2.0. Next: platform-hosted key lists, signed key lists, response signing. Issues and ideas welcome.
 
 ## Sponsor
 

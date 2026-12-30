@@ -1,0 +1,11 @@
+GET / HTTP/1.1
+Host: www.doordash.com
+User-Agent: Mozilla/5.0 (X11; Linux x86_64) huntsig-proof/0.1 (+hackerone:zwanski)
+Accept: */*
+X-Bug-Bounty: zwanski
+Signature-Agent: "https://zwanski2019.github.io"
+Researcher-Identity: platform="hackerone", handle="zwanski"
+Huntsig-Scope: program="doordash", rule="www.doordash.com"
+Signature-Input: huntsig=("@method" "@authority" "@path" "@query" "signature-agent" "researcher-identity" "huntsig-scope");created=1798591856;expires=1798591916;keyid="5NiXdy2oYXw3ivV0YsdKavmaTcPD7-x3fK2SjwFfxiM";alg="ed25519";nonce="CqQBmgC_UI7PkJdJqTaT6VXe";tag="huntsig"
+Signature: huntsig=:GtfNtXiBMdRLtC0k+NoroGObvr/avrUZWZ7lvcOetDhgpNX+P1hwcIt+CJ3frJYbV26KCNQ8kiIaGzS6M2RYDA==:
+
