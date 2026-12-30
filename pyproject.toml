@@ -1,0 +1,45 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "huntsig"
+version = "0.1.0"
+description = "Signed researcher traffic: bug bounty hunters sign the requests their scope gate approved, programs verify them (RFC 9421, Web Bot Auth profile)."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+authors = [{ name = "Mohamed Zwanski", email = "53589819+zwanski2019@users.noreply.github.com" }]
+keywords = ["bug-bounty", "rfc9421", "http-message-signatures", "web-bot-auth", "ai-agents", "waf", "huntleash"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Security",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+]
+dependencies = ["cryptography>=42"]
+
+[project.optional-dependencies]
+proxy = ["mitmproxy>=10", "huntleash>=0.2"]
+dev = ["pytest>=8", "ruff>=0.5", "http-message-signatures>=0.5"]
+
+[project.scripts]
+huntsig = "huntsig.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/zwanski2019/huntsig"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/huntsig"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = ["E501"]
